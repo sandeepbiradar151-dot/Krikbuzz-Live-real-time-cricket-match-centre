@@ -12,8 +12,11 @@ export function useMatchSocket(matchId, onEvent) {
   useEffect(() => {
     let ws = null, timer = null, closing = false, tries = 0;
     const connect = () => {
-      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-      ws = new WebSocket(`${proto}://${location.host}/ws?matchId=${encodeURIComponent(matchId)}&since=${lastSeqRef.current}`);
+      const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+      const wsBase = apiBase
+        ? apiBase.replace(/^http/, 'ws')
+        : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
+      ws = new WebSocket(`${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${lastSeqRef.current}`);
       ws.onopen = () => { tries = 0; setStatus('live'); };
       ws.onmessage = e => {
         const msg = JSON.parse(e.data);
