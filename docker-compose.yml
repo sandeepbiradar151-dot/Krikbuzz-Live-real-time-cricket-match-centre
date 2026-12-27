@@ -1,0 +1,24 @@
+# Local infrastructure: Postgres (active when DATABASE_URL is set) and Redis (reserved for the G1 fan-out, not wired yet).
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: krik
+      POSTGRES_PASSWORD: krik
+      POSTGRES_DB: krikbuzz
+    ports:
+      - "5432:5432"
+    volumes:
+      - krik-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krik -d krikbuzz"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+volumes:
+  krik-pg:
