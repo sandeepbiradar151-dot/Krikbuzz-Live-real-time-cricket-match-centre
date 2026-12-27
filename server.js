@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { checkCommentary } from './ai/grounding.js';
 import { createStore, nullStore } from './db/index.js';
 
+
 const PORT = Number(process.env.PORT) || 3000;
 const ADMIN_EMAILS = new Set((process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim()).filter(Boolean));
 const LLM_KEY = process.env.GROQ_API_KEY || ''; // optional; without it, templates and keyword checks are used
@@ -295,6 +296,21 @@ function allowChat(uid) {
 
 // ---------- HTTP API ----------
 const app = express();
+const ALLOWED_ORIGINS = new Set([
+  'http://localhost:5173',
+  'https://krikbuzz-live-real-time.vercel.app',
+]);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: '16kb' }));
 
 function getMatch(req, res) {
