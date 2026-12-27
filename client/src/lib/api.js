@@ -1,3 +1,4 @@
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const TOKEN_KEY = 'krik.token';
 const USER_KEY = 'krik.user';
 
@@ -20,7 +21,11 @@ export async function request(path, { method = 'GET', body, auth = false } = {})
   if (auth && token) headers.Authorization = `Bearer ${token}`;
   let res;
   try {
-    res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   } catch {
     throw new ApiError(0, 'Cannot reach the server. Is npm start running on port 3000?');
   }
